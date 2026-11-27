@@ -9,6 +9,255 @@
 // ==========================================
 
 const ARCHETYPES = {
+  // 0. CHIEF AI OFFICER / TECH LEAD (JOSÉ ERNESTO RAMÍREZ GARCÍA)
+  caio: {
+    es: {
+      fullName: "José Ernesto Ramírez García",
+      headline: "Chief AI Officer (CAIO) · Tech Lead · AI & Financial Intelligence Engineer",
+      contact: {
+        location: "Guadalajara, Jalisco, México",
+        email: "ernesto.ramirez@alumno.udg.mx",
+        phone: "+52 33 2343 7338",
+        linkedin: "https://www.linkedin.com/in/ernesto-ramírez-garcía-jose",
+        linkedinUser: "in/ernesto-ramírez-garcía-jose",
+        github: "https://github.com/MetaNetMx",
+        githubUser: "github.com/MetaNetMx"
+      },
+      about: "Soy Chief AI Officer, Tech Lead e Ingeniero en Computación con formación de excelencia en Inteligencia Financiera y de Negocios con IA (promedio 99.10), complementada con títulos oficiales en Psicología y Derecho (Vicepresidente del Colegio de Abogados). Cuento con 20 años de liderazgo dirigiendo operaciones de TI y arquitectando plataformas SaaS como evalua035.com, donde evalué a más de 3,000 colaboradores reduciendo tiempos de 4 semanas a menos de 4 horas con 0% de error. Mi mayor fortaleza radica en articular sistemas multi-agente autónomos, modelos predictivos y vibecoding con estricta gobernanza legal y viabilidad financiera. Aportaré al equipo la capacidad de acelerar el ciclo de desarrollo de productos de meses a semanas, blindar el cumplimiento regulatorio y transformar la IA en un motor de rentabilidad escalable y medible para la empresa.",
+      skills: [
+        { title: "IA Agéntica & Sistemas Autónomos", desc: "Orquestación multi-agente, arquitecturas LLM, tooling, automatizaciones agénticas, Vibecoding con Cursor." },
+        { title: "Ingeniería de Software & Cloud", desc: "Python, JavaScript/Node.js, Docker, arquitectura cloud SaaS multi-tenant, APIs REST, PostgreSQL, Git & GitHub." },
+        { title: "Inteligencia Financiera & BI", desc: "Modelos cuantitativos de riesgo, SQL analítico avanzado, Power BI, dashboards ejecutivos, KPIs de negocio (ROI, CAC, LTV)." },
+        { title: "Hardware, Infraestructura & Redes", desc: "Diagnóstico y soporte de hardware crítico (1,200+ equipos anuales), redes TCP/IP, enrutamiento y conmutación." },
+        { title: "Gobernanza, Regulación & Compliance", desc: "NOM-035-STPS (+3,000 colaboradores evaluados), psicometría aplicada, AI Governance, LegalTech y auditorías STPS." }
+      ],
+      softSkills: [
+        { name: "Liderazgo Estratégico C-Level", desc: "20 años dirigiendo operaciones comerciales, infraestructura TI y equipos de ingeniería." },
+        { name: "Resolución Multidisciplinaria", desc: "Articulación convergente entre ingeniería computacional, finanzas, psicología y marco legal." },
+        { name: "Data Storytelling Ejecutivo", desc: "Comunicación de analítica compleja a consejos directivos y toma de decisiones orientada a rentabilidad." },
+        { name: "Negociación & Gestión de Clientes", desc: "Fidelización de cartera corporativa de más de 500 clientes y alianzas institucionales." }
+      ],
+      executiveTraining: [
+        "Agentic AI & Multi-Agent Orchestration — Raúl Martín (CEO Talent Land).",
+        "Vibecoding & Rapid Prototyping con Asistentes Generativos — Raúl Martín (CEO Talent Land).",
+        "Investing & Finanzas Cuantitativas — Raúl Martín (CEO Talent Land).",
+        "Growth Marketing & Product Retention — Raúl Martín (CEO Talent Land)."
+      ],
+      languages: [
+        { name: "Español", level: "Nativo" },
+        { name: "Inglés", level: "B2 Profesional Avanzado (1 año de estudios académicos en Minnesota, EUA)." }
+      ],
+      community: [
+        { name: "Colegio de Abogados Hispanohablantes del Edo. de Jalisco", desc: "Vicepresidente; liderazgo institucional y gobernanza jurídica de nuevas tecnologías." },
+        { name: "Colegio de Psicólogos", desc: "Miembro Activo; psicometría y bienestar laboral." },
+        { name: "Club de Lectura Comunitario", desc: "Fundador y moderador desde hace 3 años; sesiones semanales de análisis crítico y desarrollo humano." }
+      ],
+      experience: [
+        {
+          role: "Fundador & Director General",
+          company: "Sigma Computadoras",
+          period: "2006 – Presente (20 años) | Guadalajara, MX",
+          bullets: [
+            "Fundó y consolidó una compañía de soluciones de TI durante dos décadas continuas, administrando operaciones comerciales y soporte para más de 500 clientes corporativos y particulares.",
+            "Lideró el soporte técnico preventivo y correctivo especializado a más de 1,200 equipos de cómputo e impresión anualmente, asegurando 99%+ de continuidad operativa.",
+            "Comercializó e implementó software empresarial, licenciamiento e infraestructura bajo estrictos estándares de rentabilidad y servicio al cliente."
+          ]
+        },
+        {
+          role: "Fundador & Chief Technology Officer (CTO)",
+          company: "evalua035.com",
+          period: "2019 – Presente | Guadalajara, MX",
+          bullets: [
+            "Diseñó e implementó la arquitectura cloud SaaS completa para la aplicación masiva, procesamiento estadístico y calificación automatizada de la NOM-035-STPS.",
+            "Evaluó con éxito a más de 3,000 colaboradores a nivel nacional, transformando diagnósticos organizacionales de 4 semanas a menos de 4 horas por centro de trabajo.",
+            "Automatizó el motor psicométrico y análisis estadístico con 0% de margen de error, eliminando inconsistencias de métodos manuales y hojas de cálculo.",
+            "Desarrolló dashboards ejecutivos para directores generales y de RRHH con detección de focos rojos, planes automáticos de acción y 100% de cumplimiento STPS."
+          ]
+        },
+        {
+          role: "Co-Fundador & Tech Lead",
+          company: "ReAlimenta",
+          period: "2024 – 2025 | Guadalajara, MX",
+          bullets: [
+            "Lideró la arquitectura de software, backend y modelado de datos para la trazabilidad y logística de redistribución de excedentes alimentarios hacia comedores comunitarios (ODS 2 Hambre Cero).",
+            "Coordinó un equipo multidisciplinario de 5 especialistas bajo metodologías ágiles, logrando un MVP funcional y validado en 4 meses."
+          ]
+        },
+        {
+          role: "Profesor de Asignatura (Redes de Telecomunicaciones)",
+          company: "Universidad de Guadalajara",
+          period: "Nivel Licenciatura | Guadalajara, MX",
+          bullets: [
+            "Diseñó e impartió programas académicos y laboratorios prácticos en arquitectura de redes, suite TCP/IP, enrutamiento y conmutación para más de 60 estudiantes por semestre.",
+            "Implementó metodología de Aprendizaje Basado en Proyectos (PBL), alcanzando una tasa de aprobación práctica del 92% y alto reconocimiento docente."
+          ]
+        }
+      ],
+      hackathons: [
+        {
+          title: "Plataforma FinTech Cobros Digitales CoDi & Red Stellar (Hackathon 2026)",
+          desc: "Desarrollo de un MVP integrando infraestructura oficial de Banco de México (CoDi) con liquidación descentralizada en Stellar mediante IA agéntica y vibecoding en Cursor."
+        },
+        {
+          title: "Startup HealthTech: Tamizaje y Detección Temprana de TDAH y Autismo (ITE Salud)",
+          desc: "Algoritmo psicométrico y plataforma de tamizaje temprano para la detección oportuna de neurodivergencias infantiles, acelerada en ITE Salud."
+        }
+      ],
+      education: [
+        {
+          degree: "Licenciatura en Inteligencia Financiera y de Negocios (LIFN) con IA",
+          school: "Universidad de Guadalajara — CUGDL",
+          period: "2024 – En curso",
+          badge: "Promedio: 99.10 / 100",
+          details: "Ciencia de datos aplicada, modelado predictivo, SQL analítico avanzado, finanzas corporativas y ética de datos."
+        },
+        {
+          degree: "Licenciatura en Ingeniería en Computación",
+          school: "Universidad de Guadalajara — CUCEI",
+          period: "Titulado",
+          badge: "Cédula SEP: 3718404",
+          details: "Arquitectura de software, redes de telecomunicaciones TCP/IP, ingeniería de sistemas y bases de datos."
+        },
+        {
+          degree: "Licenciatura en Psicología & Licenciatura como Abogado",
+          school: "Universidad de Guadalajara",
+          period: "Titulado",
+          badge: "Cédulas SEP: 5615924 & 10231670",
+          details: "Psicometría laboral, neurodesarrollo, derecho corporativo, LegalTech y normatividad laboral STPS."
+        },
+        {
+          degree: "Estudios Internacionales en Psicología y Teología",
+          school: "Minnesota, Estados Unidos",
+          period: "1 Año Académico",
+          badge: "Inmersión Bilingüe",
+          details: "Inmersión académica y cultural internacional en EE.UU., consolidando dominio bilingüe del idioma inglés."
+        }
+      ]
+    },
+    en: {
+      fullName: "José Ernesto Ramírez García",
+      headline: "Chief AI Officer (CAIO) · Tech Lead · AI & Financial Intelligence Engineer",
+      contact: {
+        location: "Guadalajara, Jalisco, Mexico",
+        email: "ernesto.ramirez@alumno.udg.mx",
+        phone: "+52 33 2343 7338",
+        linkedin: "https://www.linkedin.com/in/ernesto-ramírez-garcía-jose",
+        linkedinUser: "in/ernesto-ramírez-garcía-jose",
+        github: "https://github.com/MetaNetMx",
+        githubUser: "github.com/MetaNetMx"
+      },
+      about: "I am a Chief AI Officer, Tech Lead, and licensed Computer Engineer with academic honors in AI & Financial Intelligence (99.10 GPA), backed by official degrees in Psychology and Law (Bar Association VP). With 20 years of executive leadership founding IT companies and architecting SaaS platforms that evaluated 3,000+ employees while slashing turnaround from weeks to under 4 hours, I bridge advanced agentic AI, predictive analytics, and regulatory compliance. I will bring to your team the ability to accelerate AI product delivery from months to weeks, de-risk compliance, and transform frontier technologies into scalable, high-yield business outcomes.",
+      skills: [
+        { title: "Agentic AI & Multi-Agent Systems", desc: "Multi-agent orchestration, LLM tooling, agentic automation, rapid vibecoding with Cursor." },
+        { title: "Software Engineering & Cloud", desc: "Python, JavaScript/Node.js, Docker, cloud multi-tenant SaaS architecture, REST APIs, PostgreSQL, Git & GitHub." },
+        { title: "Financial Intelligence & BI", desc: "Quantitative risk models, advanced analytical SQL, Power BI, executive dashboards, business KPIs (ROI, CAC, LTV)." },
+        { title: "Hardware, Networks & IT", desc: "Mission-critical hardware diagnostics (1,200+ systems/year serviced), TCP/IP protocols, routing and switching." },
+        { title: "Governance, Regulation & Compliance", desc: "NOM-035 labor standard (3,000+ evaluated), applied psychometrics, AI Governance, LegalTech, and federal audits." }
+      ],
+      softSkills: [
+        { name: "C-Level Strategic Leadership", desc: "20 years leading business operations, IT infrastructure, and cross-functional engineering teams." },
+        { name: "Multidisciplinary Problem Solving", desc: "Convergence across computer engineering, quantitative finance, psychology, and corporate law." },
+        { name: "Executive Data Storytelling", desc: "Communicating complex analytics to executive boards and driving data-informed profitability." },
+        { name: "Client & Contract Negotiation", desc: "Retaining corporate client portfolios of 500+ accounts and forming institutional alliances." }
+      ],
+      executiveTraining: [
+        "Agentic AI & Multi-Agent Orchestration — Raúl Martín (CEO Talent Land).",
+        "Vibecoding & Rapid Prototyping — Raúl Martín (CEO Talent Land).",
+        "Investing & Quantitative Finance — Raúl Martín (CEO Talent Land).",
+        "Growth Marketing & Product Retention — Raúl Martín (CEO Talent Land)."
+      ],
+      languages: [
+        { name: "Spanish", level: "Native" },
+        { name: "English", level: "B2 Professional Working Proficiency (1 year of academic study in Minnesota, USA)." }
+      ],
+      community: [
+        { name: "Hispanic Bar Association of the State of Jalisco", desc: "Vice President; institutional leadership and legal governance of emerging technologies." },
+        { name: "College of Psychologists", desc: "Active Member; organizational psychometrics and workplace wellness." },
+        { name: "Community Book Club", desc: "Founder and facilitator for 3 consecutive years; weekly critical analysis sessions." }
+      ],
+      experience: [
+        {
+          role: "Founder & Managing Director",
+          company: "Sigma Computadoras",
+          period: "2006 – Present (20 years) | Guadalajara, Mexico",
+          bullets: [
+            "Founded, scaled, and sustained a profitable IT solutions firm for two decades, managing corporate tech support for 500+ corporate and private clients.",
+            "Directed preventive and corrective technical maintenance for over 1,200 computers and enterprise printing systems annually, ensuring 99%+ uptime.",
+            "Commercialized and deployed software licenses and specialized enterprise supplies under disciplined financial and inventory controls."
+          ]
+        },
+        {
+          role: "Founder & Chief Technology Officer (CTO)",
+          company: "evalua035.com",
+          period: "2019 – Present | Guadalajara, Mexico",
+          bullets: [
+            "Architected and deployed a multi-tenant cloud SaaS solution for automated assessment and compliance reporting under Mexico's NOM-035 labor regulation.",
+            "Evaluated over 3,000 corporate employees nationwide, cutting diagnostic cycles from 4 weeks to under 4 hours per corporate branch.",
+            "Engineered an automated psychometric scoring engine with 0% margin of error, eliminating spreadsheets and manual data bottlenecks.",
+            "Developed real-time executive analytics dashboards for C-level leadership, providing instant visibility and automated corrective plans."
+          ]
+        },
+        {
+          role: "Co-Founder & Tech Lead",
+          company: "ReAlimenta",
+          period: "2024 – 2025 | Guadalajara, Mexico",
+          bullets: [
+            "Spearheaded technical architecture, data models, and backend workflows for a platform tracking and optimizing food surplus redistribution.",
+            "Led an agile cross-functional team of 5 engineers and specialists, successfully launching a validated MVP in 4 months."
+          ]
+        },
+        {
+          role: "Adjunct Professor (Computer Networks)",
+          company: "Universidad de Guadalajara",
+          period: "Undergraduate Level | Guadalajara, Mexico",
+          bullets: [
+            "Authored syllabi and led hands-on networking lab courses in TCP/IP protocols, subnetting, routing, and switching for 60+ engineering students.",
+            "Implemented Project-Based Learning (PBL), achieving a 92% practical passing rate and outstanding student feedback."
+          ]
+        }
+      ],
+      hackathons: [
+        {
+          title: "CoDi Digital Payments & Stellar Blockchain FinTech Platform",
+          desc: "Architecting an MVP integrating Banco de México's official CoDi rails with Stellar blockchain settlement using agentic AI and vibecoding in Cursor."
+        },
+        {
+          title: "HealthTech Startup: Early Screening for Pediatric ADHD & Autism",
+          desc: "Designing early diagnostic algorithms and psychometric workflows for pediatric neurodivergence, accelerated at ITE Salud."
+        }
+      ],
+      education: [
+        {
+          degree: "B.S. in Financial & Business Intelligence with AI (LIFN)",
+          school: "Universidad de Guadalajara (CUGDL)",
+          period: "2024 – In progress",
+          badge: "GPA: 99.10 / 100",
+          details: "Applied predictive modeling, advanced analytics SQL, corporate finance, and ethical data governance."
+        },
+        {
+          degree: "B.S. in Computer Engineering",
+          school: "Universidad de Guadalajara (CUCEI)",
+          period: "Graduated & Licensed",
+          badge: "SEP License: 3718404",
+          details: "Software architecture, distributed systems, TCP/IP networks, and database design."
+        },
+        {
+          degree: "B.S. in Psychology & LL.B. in Law",
+          school: "Universidad de Guadalajara",
+          period: "Graduated & Licensed",
+          badge: "SEP Licenses: 5615924 & 10231670",
+          details: "Organizational psychometrics, neurodevelopment, corporate law, LegalTech, and federal STPS labor standards."
+        },
+        {
+          degree: "International Academic Studies in Psychology & Theology",
+          school: "Minnesota, United States",
+          period: "1 Academic Year",
+          badge: "Bilingual Immersion",
+          details: "Full academic and cultural immersion in the USA, consolidating professional bilingual fluency in English."
+        }
+      ]
+    }
+  },
   // 1. ESTUDIANTE / PRIMER EMPLEO
   student: {
     es: {
@@ -1234,7 +1483,7 @@ const SNIPPETS_LIBRARY = {
 
 const LOCAL_STORAGE_KEY = 'cv_alto_impacto_v2_draft';
 
-let currentArchetype = 'student';
+let currentArchetype = 'caio';
 let currentLang = 'es';
 let currentTheme = 'corporate';
 let currentFont = 'inter';
