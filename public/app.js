@@ -2632,14 +2632,19 @@ function normalizeQrUrl(rawUrl) {
 }
 
 function getQrCodeUrl() {
+  const isEn = state.lang === 'en';
   if (qrTarget === 'portal') {
-    if (publicCvUrl) return publicCvUrl;
-    if (currentCvId) return `${window.location.origin}/cv/${currentCvId}`;
-    const clean = (state.profile?.fullName || 'mi-cv').toLowerCase()
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
-    return `${window.location.origin}/cv/${clean || 'mi-cv'}`;
+    let baseUrl = publicCvUrl || (currentCvId ? `${window.location.origin}/cv/${currentCvId}` : '');
+    if (!baseUrl) {
+      const clean = (state.profile?.fullName || 'mi-cv').toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+      baseUrl = `${window.location.origin}/cv/${clean || 'mi-cv'}`;
+    }
+    baseUrl = baseUrl.replace(/[?&]lang=\w+/g, '');
+    const separator = baseUrl.includes('?') ? '&' : '?';
+    return isEn ? `${baseUrl}${separator}lang=en` : baseUrl;
   }
   if (qrTarget === 'custom' && customQrUrl && customQrUrl.trim().length > 0) {
     return normalizeQrUrl(customQrUrl);
@@ -2653,7 +2658,11 @@ function getQrCodeUrl() {
   // Fallback prioritario: LinkedIn o GitHub del perfil actual
   const fallback = state.profile.contact?.linkedin || state.profile.contact?.github;
   if (fallback) return normalizeQrUrl(fallback);
-  return publicCvUrl || (currentCvId ? `${window.location.origin}/cv/${currentCvId}` : `${window.location.origin}`);
+
+  let fallbackUrl = publicCvUrl || (currentCvId ? `${window.location.origin}/cv/${currentCvId}` : `${window.location.origin}`);
+  fallbackUrl = fallbackUrl.replace(/[?&]lang=\w+/g, '');
+  const sep = fallbackUrl.includes('?') ? '&' : '?';
+  return isEn ? `${fallbackUrl}${sep}lang=en` : fallbackUrl;
 }
 
 window.copyToClipboard = function(elementId, successMsg) {
@@ -2671,12 +2680,13 @@ window.copyToClipboard = function(elementId, successMsg) {
 function renderQrSvgMarkup(url) {
   const targetUrl = url || `${window.location.origin}`;
   const encoded = encodeURIComponent(targetUrl);
+  const isEn = state.lang === 'en';
   return `
     <div class="cv-qr-box">
-      <a href="${targetUrl}" target="_blank" rel="noopener noreferrer" title="Escanear o hacer clic para abrir perfil">
-        <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encoded}&margin=2" alt="QR Contacto" loading="lazy" style="cursor:pointer;">
+      <a href="${targetUrl}" target="_blank" rel="noopener noreferrer" title="${isEn ? 'Scan or click to view digital profile' : 'Escanear o hacer clic para abrir perfil'}">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encoded}&margin=2" alt="QR CV" loading="lazy" style="cursor:pointer;">
       </a>
-      <span class="cv-qr-label">Escanear Perfil</span>
+      <span class="cv-qr-label">${isEn ? 'Scan Digital Profile' : 'Escanear Perfil'}</span>
     </div>
   `;
 }
