@@ -1559,6 +1559,8 @@ async function loadFromCloud(id) {
         const cv = data.cv;
         if (cv.profileData) {
           state.profile = cv.profileData;
+          if (cv.profileData.profile_es) state.profile_es = cv.profileData.profile_es;
+          if (cv.profileData.profile_en) state.profile_en = cv.profileData.profile_en;
         }
         if (cv.visualConfig) {
           if (cv.visualConfig.colorScheme) {
@@ -1617,7 +1619,11 @@ async function saveToCloud() {
     const payload = {
       cvId: currentCvId || undefined,
       editToken: currentEditToken || undefined,
-      profile: state.profile,
+      profile: {
+        ...state.profile,
+        profile_es: state.profile_es || (state.lang === 'es' ? JSON.parse(JSON.stringify(state.profile)) : undefined),
+        profile_en: state.profile_en || (state.lang === 'en' ? JSON.parse(JSON.stringify(state.profile)) : undefined)
+      },
       visualConfig: {
         colorScheme: currentTheme,
         fontPairing: currentFont,
@@ -2019,28 +2025,102 @@ function setupEventListeners() {
 // 9. IDIOMA (ES / EN)
 // ==========================================
 
-function switchLanguage(targetLang) {
+async function switchLanguage(targetLang) {
   if (state.lang === targetLang) return;
   
   readFormIntoState();
+  const prevLang = state.lang || 'es';
+  if (prevLang === 'es') {
+    state.profile_es = JSON.parse(JSON.stringify(state.profile));
+  } else {
+    state.profile_en = JSON.parse(JSON.stringify(state.profile));
+  }
+
   state.lang = targetLang;
   currentLang = targetLang;
-
-  if (ARCHETYPES[currentArchetype] && ARCHETYPES[currentArchetype][targetLang]) {
-    state.profile = JSON.parse(JSON.stringify(ARCHETYPES[currentArchetype][targetLang]));
-  }
 
   const btnEs = document.getElementById('btn-lang-es');
   const btnEn = document.getElementById('btn-lang-en');
 
   if (targetLang === 'es') {
-    btnEs.className = 'px-2.5 py-1 text-xs font-bold rounded-md bg-sky-600 text-white shadow-sm';
-    btnEn.className = 'px-2.5 py-1 text-xs font-medium rounded-md text-slate-300 hover:text-white';
+    if (btnEs) btnEs.className = 'px-2.5 py-1 text-xs font-bold rounded-md bg-sky-600 text-white shadow-sm';
+    if (btnEn) btnEn.className = 'px-2.5 py-1 text-xs font-medium rounded-md text-slate-300 hover:text-white';
   } else {
-    btnEn.className = 'px-2.5 py-1 text-xs font-bold rounded-md bg-sky-600 text-white shadow-sm';
-    btnEs.className = 'px-2.5 py-1 text-xs font-medium rounded-md text-slate-300 hover:text-white';
+    if (btnEn) btnEn.className = 'px-2.5 py-1 text-xs font-bold rounded-md bg-sky-600 text-white shadow-sm';
+    if (btnEs) btnEs.className = 'px-2.5 py-1 text-xs font-medium rounded-md text-slate-300 hover:text-white';
   }
 
+  // 1. If we already have the target language cached, use it immediately
+  if (targetLang === 'en' && state.profile_en) {
+    state.profile = JSON.parse(JSON.stringify(state.profile_en));
+    populateFormFromState();
+    renderPreview();
+    updateCompletenessScore();
+    debouncedSave();
+    showToast('Switched to English 🇺🇸');
+    return;
+  }
+  if (targetLang === 'es' && state.profile_es) {
+    state.profile = JSON.parse(JSON.stringify(state.profile_es));
+    populateFormFromState();
+    renderPreview();
+    updateCompletenessScore();
+    debouncedSave();
+    showToast('Cambiado a Español 🇪🇸');
+    return;
+  }
+
+  // 2. If caio archetype is selected and matches, load curated caio archetype
+  if (currentArchetype === 'caio' && ARCHETYPES.caio && ARCHETYPES.caio[targetLang]) {
+    state.profile = JSON.parse(JSON.stringify(ARCHETYPES.caio[targetLang]));
+    if (targetLang === 'en') state.profile_en = JSON.parse(JSON.stringify(state.profile));
+    if (targetLang === 'es') state.profile_es = JSON.parse(JSON.stringify(state.profile));
+    populateFormFromState();
+    renderPreview();
+    updateCompletenessScore();
+    debouncedSave();
+    showToast(targetLang === 'en' ? 'Switched to English 🇺🇸' : 'Cambiado a Español 🇪🇸');
+    return;
+  }
+
+  // 3. Dynamic AI translation via backend /api/translate
+  showToast(targetLang === 'en' ? 'Traduciendo CV completo al inglés con IA... 🇺🇸' : 'Traduciendo CV al español con IA... 🇪🇸', 4000);
+
+  try {
+    const res = await fetch('/api/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        profile: state.profile,
+        targetLang: targetLang
+      })
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      if (data && data.translated) {
+        state.profile = data.translated;
+        if (targetLang === 'en') {
+          state.profile_en = JSON.parse(JSON.stringify(data.translated));
+        } else {
+          state.profile_es = JSON.parse(JSON.stringify(data.translated));
+        }
+        populateFormFromState();
+        renderPreview();
+        updateCompletenessScore();
+        debouncedSave();
+        showToast(targetLang === 'en' ? '✅ CV translated to English!' : '✅ ¡CV en español listo!');
+        return;
+      }
+    }
+  } catch (err) {
+    console.warn('Translation API error:', err);
+  }
+
+  // Fallback to archetype if available
+  if (ARCHETYPES[currentArchetype] && ARCHETYPES[currentArchetype][targetLang]) {
+    state.profile = JSON.parse(JSON.stringify(ARCHETYPES[currentArchetype][targetLang]));
+  }
   populateFormFromState();
   renderPreview();
   updateCompletenessScore();

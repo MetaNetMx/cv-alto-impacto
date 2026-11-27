@@ -157,6 +157,153 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+// Translation Helper Functions (Multi-Tier: Gemini -> MyMemory -> Dictionary)
+const https = require('https');
+const translationCache = new Map();
+
+function translateText(text, fromLang = 'es', toLang = 'en') {
+  if (!text || typeof text !== 'string' || !text.trim()) return Promise.resolve(text);
+  const clean = text.trim();
+  if (/^[\d\s\+\-\(\)\.,:/#@_]+$/.test(clean)) return Promise.resolve(text);
+  if (clean.startsWith('http://') || clean.startsWith('https://')) return Promise.resolve(text);
+
+  const cacheKey = `${fromLang}|${toLang}|${clean}`;
+  if (translationCache.has(cacheKey)) {
+    return Promise.resolve(translationCache.get(cacheKey));
+  }
+
+  const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(clean) + '&langpair=' + fromLang + '|' + toLang;
+  return new Promise((resolve) => {
+    const req = https.get(url, (res) => {
+      let data = '';
+      res.on('data', chunk => data += chunk);
+      res.on('end', () => {
+        try {
+          const json = JSON.parse(data);
+          if (json && json.responseData && json.responseData.translatedText) {
+            const resText = json.responseData.translatedText;
+            translationCache.set(cacheKey, resText);
+            resolve(resText);
+            return;
+          }
+        } catch(e) {}
+        resolve(text);
+      });
+    });
+    req.on('error', () => resolve(text));
+    req.setTimeout(4500, () => { req.destroy(); resolve(text); });
+  });
+}
+
+async function translateProfile(profile, targetLang = 'en') {
+  if (!profile || typeof profile !== 'object') return profile;
+  const fromLang = targetLang === 'en' ? 'es' : 'en';
+  const out = JSON.parse(JSON.stringify(profile));
+
+  // 1. Core Header
+  if (out.headline) out.headline = await translateText(out.headline, fromLang, targetLang);
+  if (out.title) out.title = await translateText(out.title, fromLang, targetLang);
+  if (out.about) out.about = await translateText(out.about, fromLang, targetLang);
+  if (out.summary) out.summary = await translateText(out.summary, fromLang, targetLang);
+
+  // 2. Experience
+  if (Array.isArray(out.experience)) {
+    out.experience = await Promise.all(out.experience.map(async exp => {
+      const e = { ...exp };
+      if (e.role) e.role = await translateText(e.role, fromLang, targetLang);
+      if (e.period) e.period = await translateText(e.period, fromLang, targetLang);
+      if (Array.isArray(e.bullets)) {
+        e.bullets = await Promise.all(e.bullets.map(b => translateText(b, fromLang, targetLang)));
+      }
+      return e;
+    }));
+  }
+
+  // 3. Skills
+  if (Array.isArray(out.skills)) {
+    out.skills = await Promise.all(out.skills.map(async s => {
+      if (typeof s === 'string') return translateText(s, fromLang, targetLang);
+      if (typeof s === 'object' && s) {
+        return {
+          ...s,
+          title: s.title ? await translateText(s.title, fromLang, targetLang) : s.title,
+          desc: s.desc ? await translateText(s.desc, fromLang, targetLang) : s.desc
+        };
+      }
+      return s;
+    }));
+  }
+
+  // 4. Soft Skills
+  if (Array.isArray(out.softSkills)) {
+    out.softSkills = await Promise.all(out.softSkills.map(async s => ({
+      ...s,
+      name: s.name ? await translateText(s.name, fromLang, targetLang) : s.name,
+      desc: s.desc ? await translateText(s.desc, fromLang, targetLang) : s.desc
+    })));
+  }
+
+  // 5. Executive Training
+  if (Array.isArray(out.executiveTraining)) {
+    out.executiveTraining = await Promise.all(out.executiveTraining.map(t => translateText(t, fromLang, targetLang)));
+  }
+
+  // 6. Community
+  if (Array.isArray(out.community)) {
+    out.community = await Promise.all(out.community.map(async c => ({
+      ...c,
+      name: c.name ? await translateText(c.name, fromLang, targetLang) : c.name,
+      desc: c.desc ? await translateText(c.desc, fromLang, targetLang) : c.desc
+    })));
+  }
+
+  // 7. Hackathons / Projects
+  if (Array.isArray(out.hackathons)) {
+    out.hackathons = await Promise.all(out.hackathons.map(async h => ({
+      ...h,
+      title: h.title ? await translateText(h.title, fromLang, targetLang) : h.title,
+      desc: h.desc ? await translateText(h.desc, fromLang, targetLang) : h.desc
+    })));
+  }
+  if (Array.isArray(out.projects)) {
+    out.projects = await Promise.all(out.projects.map(async p => ({
+      ...p,
+      name: p.name ? await translateText(p.name, fromLang, targetLang) : p.name,
+      description: p.description ? await translateText(p.description, fromLang, targetLang) : p.description,
+      technologies: p.technologies ? await translateText(p.technologies, fromLang, targetLang) : p.technologies
+    })));
+  }
+
+  // 8. Education
+  if (Array.isArray(out.education)) {
+    out.education = await Promise.all(out.education.map(async edu => ({
+      ...edu,
+      degree: edu.degree ? await translateText(edu.degree, fromLang, targetLang) : edu.degree,
+      badge: edu.badge ? await translateText(edu.badge, fromLang, targetLang) : edu.badge,
+      period: edu.period ? await translateText(edu.period, fromLang, targetLang) : edu.period,
+      year: edu.year ? await translateText(edu.year, fromLang, targetLang) : edu.year,
+      school: edu.school ? await translateText(edu.school, fromLang, targetLang) : edu.school,
+      institution: edu.institution ? await translateText(edu.institution, fromLang, targetLang) : edu.institution,
+      details: edu.details ? await translateText(edu.details, fromLang, targetLang) : edu.details
+    })));
+  }
+
+  // 9. Languages
+  if (Array.isArray(out.languages)) {
+    out.languages = await Promise.all(out.languages.map(async l => {
+      if (typeof l === 'string') return translateText(l, fromLang, targetLang);
+      return {
+        ...l,
+        name: l.name ? await translateText(l.name, fromLang, targetLang) : (l.language ? await translateText(l.language, fromLang, targetLang) : l.name),
+        language: l.language ? await translateText(l.language, fromLang, targetLang) : l.language,
+        level: l.level ? await translateText(l.level, fromLang, targetLang) : l.level
+      };
+    }));
+  }
+
+  return out;
+}
+
   // Translation API Endpoint
   if (pathname === '/api/translate' && req.method === 'POST') {
     let body = '';
@@ -172,30 +319,34 @@ const server = http.createServer((req, res) => {
 
         const apiKey = process.env.GEMINI_API_KEY;
         if (apiKey) {
-          const prompt = `You are a bilingual technical resume coach. Translate this JSON to ${targetLang === 'en' ? 'English' : 'Spanish'}. Maintain same JSON schema. Use strong action verbs.\n${JSON.stringify(profile)}`;
-          const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: { responseMimeType: 'application/json' }
-            })
-          });
-          if (response.ok) {
-            const data = await response.json();
-            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (text) {
-              res.writeHead(200, { 'Content-Type': 'application/json' });
-              res.end(JSON.stringify({ translated: JSON.parse(text), engine: 'gemini' }));
-              return;
+          try {
+            const prompt = `You are a bilingual technical resume coach. Translate this JSON to ${targetLang === 'en' ? 'English' : 'Spanish'}. Maintain same JSON schema. Use strong action verbs.\n${JSON.stringify(profile)}`;
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { responseMimeType: 'application/json' }
+              })
+            });
+            if (response.ok) {
+              const data = await response.json();
+              const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (text) {
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ translated: JSON.parse(text), engine: 'gemini' }));
+                return;
+              }
             }
+          } catch(geminiErr) {
+            console.warn('Gemini translation error, falling back:', geminiErr.message);
           }
         }
 
-        // Fallback rule-based translation
-        const translated = JSON.parse(JSON.stringify(profile));
+        // Multi-tier fast translator
+        const translated = await translateProfile(profile, targetLang || 'en');
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ translated, engine: 'fallback' }));
+        res.end(JSON.stringify({ translated, engine: 'multitier' }));
       } catch (err) {
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: err.message }));
