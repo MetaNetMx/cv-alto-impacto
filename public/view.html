@@ -173,16 +173,25 @@
       const currentUrl = window.location.href;
       let targetUrl = currentUrl;
       if (qrSettings.target === 'linkedin' && profile.contact?.linkedin) {
-        targetUrl = profile.contact.linkedin.startsWith('http') ? profile.contact.linkedin : `https://${profile.contact.linkedin}`;
+        let li = profile.contact.linkedin.trim();
+        if (li.startsWith('in/')) li = `https://linkedin.com/${li}`;
+        if (!li.startsWith('http://') && !li.startsWith('https://')) li = `https://${li}`;
+        targetUrl = li;
       } else if (qrSettings.target === 'github' && profile.contact?.github) {
-        targetUrl = profile.contact.github.startsWith('http') ? profile.contact.github : `https://${profile.contact.github}`;
+        let gh = profile.contact.github.trim();
+        if (!gh.startsWith('http://') && !gh.startsWith('https://')) gh = `https://${gh}`;
+        targetUrl = gh;
       } else if (qrSettings.target === 'custom' && qrSettings.customUrl) {
-        targetUrl = qrSettings.customUrl;
+        let cu = qrSettings.customUrl.trim();
+        if (!cu.startsWith('http://') && !cu.startsWith('https://')) cu = `https://${cu}`;
+        targetUrl = cu;
       }
       const encodedUrl = encodeURIComponent(targetUrl);
       const qrMarkup = `
         <div class="cv-qr-box mt-4 pt-3 border-t border-slate-200/50 flex flex-col items-center">
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodedUrl}&margin=2" alt="QR CV" class="w-20 h-20 rounded border border-slate-200 shadow-xs mb-1">
+          <a href="${targetUrl}" target="_blank" rel="noopener noreferrer" title="Escanear o hacer clic para abrir enlace">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodedUrl}&margin=2" alt="QR CV" class="w-20 h-20 rounded border border-slate-200 shadow-xs mb-1 hover:opacity-90 transition">
+          </a>
           <span class="cv-qr-label text-[10px] text-slate-500 font-semibold tracking-wide">Escanear Perfil Digital</span>
         </div>
       `;

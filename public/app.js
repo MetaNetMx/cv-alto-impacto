@@ -1847,6 +1847,22 @@ function loadArchetype(archetypeKey) {
   state.archetype = archetypeKey;
   state.profile = JSON.parse(JSON.stringify(ARCHETYPES[archetypeKey][state.lang]));
   
+  if (archetypeKey === 'caio') {
+    currentCvId = 'jose-ernesto-ramirez';
+    currentEditToken = 'ernesto-key-2026-master-udg';
+    publicCvUrl = `${window.location.origin}/cv/jose-ernesto-ramirez`;
+    editCvUrl = `${window.location.origin}/?edit=jose-ernesto-ramirez&key=ernesto-key-2026-master-udg`;
+    localStorage.setItem('current_cv_id', currentCvId);
+    localStorage.setItem('current_cv_edit_token', currentEditToken);
+  } else {
+    currentCvId = '';
+    currentEditToken = '';
+    publicCvUrl = '';
+    editCvUrl = '';
+    localStorage.removeItem('current_cv_id');
+    localStorage.removeItem('current_cv_edit_token');
+  }
+
   populateFormFromState();
   renderPreview();
   updateCompletenessScore();
@@ -2456,19 +2472,39 @@ window.addKeywordToSkills = function(word) {
 // 15. CLIENT-SIDE QR GENERATOR (MINIMAL SVG)
 // ==========================================
 
+function normalizeQrUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  let url = rawUrl.trim();
+  if (url.startsWith('in/')) return `https://linkedin.com/${url}`;
+  if (url.startsWith('linkedin.com')) return `https://${url}`;
+  if (url.startsWith('github.com')) return `https://${url}`;
+  if (!url.startsWith('http://') && !url.startsWith('https://')) return `https://${url}`;
+  return url;
+}
+
 function getQrCodeUrl() {
   if (qrTarget === 'portal') {
     if (publicCvUrl) return publicCvUrl;
     if (currentCvId) return `${window.location.origin}/cv/${currentCvId}`;
-    return `${window.location.origin}/cv/mi-cv`;
+    const clean = (state.profile?.fullName || 'mi-cv').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return `${window.location.origin}/cv/${clean || 'mi-cv'}`;
   }
-  if (qrTarget === 'custom' && customQrUrl.trim().length > 0) {
-    return customQrUrl.trim();
+  if (qrTarget === 'custom' && customQrUrl && customQrUrl.trim().length > 0) {
+    return normalizeQrUrl(customQrUrl);
   }
   if (qrTarget === 'github' && state.profile.contact?.github) {
-    return state.profile.contact.github;
+    return normalizeQrUrl(state.profile.contact.github);
   }
-  return state.profile.contact?.linkedin || state.profile.contact?.github || `${window.location.origin}`;
+  if (qrTarget === 'linkedin' && state.profile.contact?.linkedin) {
+    return normalizeQrUrl(state.profile.contact.linkedin);
+  }
+  // Fallback prioritario: LinkedIn o GitHub del perfil actual
+  const fallback = state.profile.contact?.linkedin || state.profile.contact?.github;
+  if (fallback) return normalizeQrUrl(fallback);
+  return publicCvUrl || (currentCvId ? `${window.location.origin}/cv/${currentCvId}` : `${window.location.origin}`);
 }
 
 window.copyToClipboard = function(elementId, successMsg) {
@@ -2484,11 +2520,13 @@ window.copyToClipboard = function(elementId, successMsg) {
 };
 
 function renderQrSvgMarkup(url) {
-  // Uses QuickChart or Google Chart public QR image API without heavy dependencies
-  const encoded = encodeURIComponent(url);
+  const targetUrl = url || `${window.location.origin}`;
+  const encoded = encodeURIComponent(targetUrl);
   return `
     <div class="cv-qr-box">
-      <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encoded}&margin=2" alt="QR Contacto" loading="lazy">
+      <a href="${targetUrl}" target="_blank" rel="noopener noreferrer" title="Escanear o hacer clic para abrir perfil">
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encoded}&margin=2" alt="QR Contacto" loading="lazy" style="cursor:pointer;">
+      </a>
       <span class="cv-qr-label">Escanear Perfil</span>
     </div>
   `;
