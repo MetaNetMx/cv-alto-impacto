@@ -2084,20 +2084,27 @@ async function switchLanguage(targetLang) {
     if (btnEn) btnEn.className = 'px-2.5 py-1 text-xs font-bold rounded-md bg-sky-600 text-white shadow-sm';
     if (btnEs) btnEs.className = 'px-2.5 py-1 text-xs font-medium rounded-md text-slate-300 hover:text-white';
 
-    // If Spanish profile matches exact default CAIO template without custom edits, use curated English version
+    // If an English profile is already present in state, switch to it immediately
+    if (state.profile_en) {
+      state.profile = JSON.parse(JSON.stringify(state.profile_en));
+      populateFormFromState();
+      renderPreview();
+      updateCompletenessScore();
+      debouncedSave();
+      showToast('Switched to English 🇺🇸');
+      return;
+    }
+
+    // If user has the CAIO archetype, load curated high-impact English CAIO profile
     if (currentArchetype === 'caio' && ARCHETYPES.caio && ARCHETYPES.caio.en) {
-      const isPureCaio = JSON.stringify(state.profile_es?.experience) === JSON.stringify(ARCHETYPES.caio.es.experience) &&
-                         JSON.stringify(state.profile_es?.education) === JSON.stringify(ARCHETYPES.caio.es.education);
-      if (isPureCaio) {
-        state.profile = JSON.parse(JSON.stringify(ARCHETYPES.caio.en));
-        state.profile_en = JSON.parse(JSON.stringify(state.profile));
-        populateFormFromState();
-        renderPreview();
-        updateCompletenessScore();
-        debouncedSave();
-        showToast('Switched to English 🇺🇸');
-        return;
-      }
+      state.profile = JSON.parse(JSON.stringify(ARCHETYPES.caio.en));
+      state.profile_en = JSON.parse(JSON.stringify(state.profile));
+      populateFormFromState();
+      renderPreview();
+      updateCompletenessScore();
+      debouncedSave();
+      showToast('Switched to English 🇺🇸');
+      return;
     }
   }
 

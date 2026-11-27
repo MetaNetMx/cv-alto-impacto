@@ -506,38 +506,45 @@ ul.cv-bullets li strong {
     overflow: visible !important;
   }
 
-  .cv-sheet, .cv-card-container {
-    box-shadow: none !important;
-    border: none !important;
-    width: 100% !important;
-    max-width: 850px !important;
-    min-height: auto !important;
-    margin: 0 auto !important;
-    padding: 0 !important;
-    transform: none !important;
-    background-color: #ffffff !important;
-    color: #0f172a !important;
-    page-break-inside: auto !important;
-  }
-
   @page {
     size: letter portrait;
-    margin: 8mm 10mm;
+    margin: 0;
+  }
+
+  .cv-sheet {
+    display: grid !important;
+    grid-template-columns: 285px 1fr !important;
+    width: 816px !important;
+    min-width: 816px !important;
+    max-width: 816px !important;
+    min-height: 1056px !important;
+    margin: 0 auto !important;
+    box-shadow: none !important;
+    border: none !important;
+    transform: none !important;
+    background-color: var(--white) !important;
+    color: var(--text) !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   .cv-sidebar {
-    padding: 16px 14px !important;
-    gap: 13px !important;
+    background-color: var(--sidebar-bg) !important;
+    border-right: 1px solid var(--sidebar-border) !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   .cv-main {
-    padding: 16px 20px !important;
-    gap: 12px !important;
+    background-color: var(--white) !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
-  .cv-name { font-size: 20px !important; }
-  .cv-headline { font-size: 12px !important; }
-  .cv-section h2 { font-size: 11.5px !important; margin-bottom: 6px !important; }
-  .cv-about-text { font-size: 11px !important; line-height: 1.4 !important; }
-  ul.cv-bullets li { font-size: 10.5px !important; margin-bottom: 1.5px !important; line-height: 1.32 !important; }
+  .badge-gpa, .badge-license {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
 }

@@ -11,39 +11,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@300;400;700&family=Playfair+Display:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
   <style>
-    @media print {
-      *, *::before, *::after {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-      .no-print { display: none !important; }
-      body {
-        background: #ffffff !important;
-        background-color: #ffffff !important;
-        color: #0f172a !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      #cv-wrapper {
-        display: flex !important;
-        justify-content: center !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        width: 100% !important;
-      }
-      .cv-card-container {
-        box-shadow: none !important;
-        border: none !important;
-        margin: 0 auto !important;
-        max-width: 850px !important;
-        width: 100% !important;
-        background-color: #ffffff !important;
-        color: #0f172a !important;
-      }
-      @page {
-        size: letter portrait;
-        margin: 8mm 10mm;
-      }
+    body {
+      background-color: #0f172a;
     }
   </style>
 </head>
@@ -112,8 +81,8 @@
   </div>
 
   <!-- CV CONTAINER -->
-  <main id="cv-wrapper" class="hidden flex-1 py-6 px-3 sm:px-6 flex justify-center">
-    <div id="cv-preview-card" class="cv-card-container w-full max-w-[850px] bg-white text-slate-900 rounded-xl shadow-2xl overflow-hidden transition-all duration-200">
+  <main id="cv-wrapper" class="hidden flex-1 py-6 px-3 sm:px-6 flex justify-center overflow-x-auto">
+    <div id="cv-preview-card" class="w-full flex justify-center">
       <!-- Dynamic CV Content Injected Here -->
     </div>
   </main>
@@ -276,6 +245,26 @@
       renderCv(cvData, lang);
     }
 
+    function escapeHtml(text) {
+      if (!text) return '';
+      return text
+        .toString()
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatBulletText(text) {
+      const clean = escapeHtml(text);
+      const commaIdx = clean.indexOf(',');
+      if (commaIdx > 5 && commaIdx < 45) {
+        return `<strong>${clean.substring(0, commaIdx)}</strong>${clean.substring(commaIdx)}`;
+      }
+      return clean;
+    }
+
     function renderCv(cv, lang = currentViewLang, customProfile = null) {
       document.getElementById('loading-spinner').classList.add('hidden');
       document.getElementById('error-box').classList.add('hidden');
@@ -283,6 +272,8 @@
       wrapper.classList.remove('hidden');
 
       const card = document.getElementById('cv-preview-card');
+      card.className = 'w-full flex justify-center';
+
       const profile = customProfile || (lang === 'en' ? (cv.profileData?.profile_en || cv.profileData) : (cv.profileData?.profile_es || cv.profileData)) || {};
       const visual = cv.visualConfig || {};
       const qrSettings = cv.qrSettings || {};
@@ -290,37 +281,38 @@
 
       const labels = isEn ? {
         contact: "Contact",
-        techSkills: "Core Technical Skills",
-        coreComp: "Core Competencies",
+        techSkills: "Core Skills",
+        coreComp: "Competencies",
         execTraining: "Continuous Learning",
         languages: "Languages",
-        community: "Community & Leadership",
+        community: "Community & Impact",
         aboutMe: "Professional Profile",
-        experience: "Professional Experience & Entrepreneurship",
-        hackathons: "Innovation, Hackathons & Startups",
-        education: "Formal Education & Credentials"
+        experience: "Experience & Projects",
+        hackathons: "Achievements & Innovation",
+        education: "Formal Education"
       } : {
         contact: "Contacto",
-        techSkills: "Habilidades Técnicas",
+        techSkills: "Habilidades Principales",
         coreComp: "Competencias Clave",
         execTraining: "Formación Continua",
         languages: "Idiomas",
-        community: "Comunidad & Colegios",
-        aboutMe: "Sobre Mí",
-        experience: "Experiencia Profesional & Emprendimiento",
-        hackathons: "Proyectos de Innovación & Hackatones",
-        education: "Educación Formal & Respaldos"
+        community: "Comunidad & Impacto",
+        aboutMe: "Perfil Profesional",
+        experience: "Experiencia & Proyectos",
+        hackathons: "Logros & Innovación",
+        education: "Educación Formal"
       };
 
       if (profile.fullName) {
         document.title = `${profile.fullName} | ${profile.headline || profile.title || 'CV de Alto Impacto'}`;
       }
 
-      const themeClass = `cv-theme-${visual.colorScheme || 'corporativo'}`;
-      const fontClass = `cv-font-${visual.fontPairing || 'inter'}`;
-      card.className = `cv-card-container w-full max-w-[850px] bg-white text-slate-900 rounded-xl shadow-2xl overflow-hidden ${themeClass} ${fontClass}`;
+      // Theme & Font
+      let theme = visual.colorScheme || visual.theme || 'corporate';
+      if (theme === 'corporativo') theme = 'corporate';
+      const font = visual.fontPairing || visual.font || 'inter';
 
-      // Build Sidebar QR Markup
+      // 1. Build QR Markup for Sidebar
       let targetUrl = window.location.origin + window.location.pathname;
       if (qrSettings.target === 'linkedin' && profile.contact?.linkedin) {
         let li = profile.contact.linkedin.trim();
@@ -336,244 +328,223 @@
         if (!cu.startsWith('http://') && !cu.startsWith('https://')) cu = `https://${cu}`;
         targetUrl = cu;
       } else {
-        targetUrl = isEn ? `${targetUrl}?lang=en` : targetUrl;
+        targetUrl = targetUrl.replace(/[?&]lang=\w+/g, '');
+        const sep = targetUrl.includes('?') ? '&' : '?';
+        targetUrl = isEn ? `${targetUrl}${sep}lang=en` : targetUrl;
       }
       const encodedUrl = encodeURIComponent(targetUrl);
-      const qrMarkup = `
-        <div class="cv-qr-box mt-4 pt-3 border-t border-slate-200/50 flex flex-col items-center">
+      const qrMarkup = (qrSettings.enabled !== false) ? `
+        <div class="cv-qr-box">
           <a href="${targetUrl}" target="_blank" rel="noopener noreferrer" title="${isEn ? 'Scan or click to view digital profile' : 'Escanear o hacer clic para abrir perfil'}">
-            <img src="https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodedUrl}&margin=2" alt="QR CV" class="w-20 h-20 rounded border border-slate-200 shadow-xs mb-1 hover:opacity-90 transition cursor-pointer">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data=${encodedUrl}&margin=2" alt="QR CV" loading="lazy" style="cursor:pointer;">
           </a>
-          <span class="cv-qr-label text-[10px] text-slate-500 font-semibold tracking-wide">${isEn ? 'Scan Digital Profile' : 'Escanear Perfil Digital'}</span>
+          <span class="cv-qr-label">${isEn ? 'Scan Digital Profile' : 'Escanear Perfil'}</span>
         </div>
-      `;
+      ` : '';
 
-      // 1. Hard Skills
-      let skillsHtml = '';
-      if (Array.isArray(profile.skills) && profile.skills.length > 0) {
-        skillsHtml = `
-          <section>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 border-b border-slate-200 pb-1">${labels.techSkills}</h2>
-            <div class="space-y-2">
-              ${profile.skills.map(s => {
-                if (typeof s === 'object' && s) {
-                  return `
-                    <div class="text-[11px] leading-snug">
-                      <div class="font-bold text-slate-800">${s.title || ''}</div>
-                      <div class="text-slate-600 text-[10.5px]">${s.desc || ''}</div>
-                    </div>
-                  `;
-                }
-                return `<span class="inline-block px-2 py-0.5 bg-slate-100 text-slate-700 rounded text-[10.5px] font-medium border border-slate-200/60 mr-1 mb-1">${s}</span>`;
-              }).join('')}
-            </div>
-          </section>
-        `;
-      }
-
-      // 2. Soft Skills / Core Competencies
-      let softSkillsHtml = '';
-      if (Array.isArray(profile.softSkills) && profile.softSkills.length > 0) {
-        softSkillsHtml = `
-          <section>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 border-b border-slate-200 pb-1">${labels.coreComp}</h2>
-            <div class="space-y-2">
-              ${profile.softSkills.map(s => `
-                <div class="text-[11px] leading-snug">
-                  <strong class="text-slate-800 block">${s.name || ''}</strong>
-                  <span class="text-slate-600 text-[10.5px]">${s.desc || ''}</span>
-                </div>
-              `).join('')}
-            </div>
-          </section>
-        `;
-      }
-
-      // 3. Executive Training / Continuous Learning
-      let trainingHtml = '';
-      const trainingItems = profile.executiveTraining || profile.certifications;
-      if (Array.isArray(trainingItems) && trainingItems.length > 0) {
-        trainingHtml = `
-          <section>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5 border-b border-slate-200 pb-1">${labels.execTraining}</h2>
-            <div class="space-y-1.5 text-[11px] text-slate-600">
-              ${trainingItems.map(t => `<div class="leading-snug">• ${typeof t === 'string' ? t : (t.name || t.title)}</div>`).join('')}
-            </div>
-          </section>
-        `;
-      }
-
-      // 4. Languages
-      let languagesHtml = '';
-      if (Array.isArray(profile.languages) && profile.languages.length > 0) {
-        languagesHtml = `
-          <section>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5 border-b border-slate-200 pb-1">${labels.languages}</h2>
-            <div class="space-y-1 text-[11px] text-slate-600">
-              ${profile.languages.map(l => {
-                const langName = l.name || l.language || l;
-                const langLvl = l.level ? `<span class="font-semibold text-slate-700">${l.level}</span>` : '';
-                return `<div class="leading-snug">🌐 ${langName}${langLvl ? ': ' + langLvl : ''}</div>`;
-              }).join('')}
-            </div>
-          </section>
-        `;
-      }
-
-      // 5. Community & Impact
-      let communityHtml = '';
-      if (Array.isArray(profile.community) && profile.community.length > 0) {
-        communityHtml = `
-          <section>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5 border-b border-slate-200 pb-1">${labels.community}</h2>
-            <div class="space-y-2 text-[11px]">
-              ${profile.community.map(c => `
-                <div class="leading-snug">
-                  <strong class="text-slate-800 block">${c.name || ''}</strong>
-                  <span class="text-slate-600 text-[10.5px]">${c.desc || ''}</span>
-                </div>
-              `).join('')}
-            </div>
-          </section>
-        `;
-      }
-
-      // 6. Experience
-      let experienceHtml = '';
-      if (Array.isArray(profile.experience) && profile.experience.length > 0) {
-        experienceHtml = `
-          <section>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5 border-b border-slate-200 pb-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span> ${labels.experience}
-            </h2>
-            <div class="space-y-4">
-              ${profile.experience.map(exp => `
-                <div class="border-l-2 border-sky-500/40 pl-3.5">
-                  <div class="flex justify-between items-baseline flex-wrap gap-1">
-                    <h3 class="text-xs font-bold text-slate-900">${exp.role || 'Puesto'}</h3>
-                    <span class="text-[11px] text-slate-500 font-medium">${exp.period || ''}</span>
-                  </div>
-                  <div class="text-[11.5px] font-semibold text-sky-700 mb-1.5">${exp.company || ''} ${exp.location ? `· ${exp.location}` : ''}</div>
-                  <ul class="list-disc list-outside ml-3.5 text-[11.5px] text-slate-600 space-y-1 leading-relaxed">
-                    ${(exp.bullets || []).map(b => `<li>${b}</li>`).join('')}
-                  </ul>
-                </div>
-              `).join('')}
-            </div>
-          </section>
-        `;
-      }
-
-      // 7. Hackathons & Projects
-      let projectsHtml = '';
-      const prjItems = (profile.hackathons && profile.hackathons.length > 0) ? profile.hackathons : (profile.projects || []);
-      if (Array.isArray(prjItems) && prjItems.length > 0) {
-        projectsHtml = `
-          <section>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5 border-b border-slate-200 pb-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span> ${labels.hackathons}
-            </h2>
-            <div class="space-y-2.5">
-              ${prjItems.map(prj => `
-                <div class="bg-slate-50/80 p-3 rounded-lg border border-slate-200/80">
-                  <div class="flex justify-between items-baseline mb-0.5">
-                    <h3 class="text-xs font-bold text-slate-900">${prj.title || prj.name || 'Proyecto'}</h3>
-                    ${prj.url ? `<a href="${prj.url}" target="_blank" class="text-[10px] text-sky-600 font-semibold hover:underline">Ver Demo ↗</a>` : ''}
-                  </div>
-                  <p class="text-[11px] text-slate-600 leading-relaxed mb-1">${prj.desc || prj.description || ''}</p>
-                  ${prj.technologies ? `<div class="text-[10px] font-semibold text-sky-700">Tecnologías: ${prj.technologies}</div>` : ''}
-                </div>
-              `).join('')}
-            </div>
-          </section>
-        `;
-      }
-
-      // 8. Education
-      let educationHtml = '';
-      if (Array.isArray(profile.education) && profile.education.length > 0) {
-        educationHtml = `
-          <section>
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-1.5 border-b border-slate-200 pb-1">
-              <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span> ${labels.education}
-            </h2>
-            <div class="space-y-3">
-              ${profile.education.map(edu => `
-                <div class="bg-slate-50/50 p-2.5 rounded-lg border border-slate-200/60">
-                  <div class="flex justify-between items-baseline flex-wrap gap-1">
-                    <span class="text-xs font-bold text-slate-900">${edu.degree || 'Grado'}</span>
-                    ${edu.badge ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/30">${edu.badge}</span>` : ''}
-                  </div>
-                  <div class="text-[11px] font-semibold text-slate-700">${edu.school || edu.institution || ''} ${edu.period || edu.year ? `· <span class="text-slate-500 font-normal">${edu.period || edu.year}</span>` : ''}</div>
-                  ${edu.details ? `<div class="text-[10.5px] text-slate-600 mt-1 leading-relaxed">${edu.details}</div>` : ''}
-                </div>
-              `).join('')}
-            </div>
-          </section>
-        `;
-      }
-
-      const contact = profile.contact || {};
-      card.innerHTML = `
-        <div class="cv-alto-impacto-root">
-          <!-- HEADER -->
-          <header class="p-6 md:p-8 pb-5 border-b border-slate-200 bg-gradient-to-b from-slate-50/50 to-white">
-            <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">${profile.fullName || 'Tu Nombre'}</h1>
-            <p class="text-sm md:text-base font-bold text-sky-600 mt-1">${profile.headline || profile.title || 'Título Profesional'}</p>
-            <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-600 mt-3 pt-2 border-t border-slate-100">
-              ${contact.location ? `<span>📍 ${contact.location}</span>` : ''}
-              ${contact.email ? `<span>✉️ <a href="mailto:${contact.email}" class="hover:underline">${contact.email}</a></span>` : ''}
-              ${contact.phone ? `<span>📞 <a href="tel:${contact.phone}" class="hover:underline">${contact.phone}</a></span>` : ''}
-              ${contact.linkedin ? `<span>💼 <a href="${contact.linkedin.startsWith('http') ? contact.linkedin : 'https://' + contact.linkedin}" target="_blank" class="text-sky-600 font-semibold hover:underline">${contact.linkedinUser || 'LinkedIn'}</a></span>` : ''}
-              ${contact.github ? `<span>🐙 <a href="${contact.github.startsWith('http') ? contact.github : 'https://' + contact.github}" target="_blank" class="text-slate-800 font-semibold hover:underline">${contact.githubUser || 'GitHub'}</a></span>` : ''}
-            </div>
-          </header>
-
-          <!-- 2-COLUMN BODY -->
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 p-6 md:p-8">
-            <!-- MAIN CONTENT (8 COLS) -->
-            <div class="md:col-span-8 space-y-6">
-              <!-- ABOUT ME -->
-              ${(profile.about || profile.summary) ? `
-                <section>
-                  <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5 border-b border-slate-200 pb-1">
-                    <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span> ${labels.aboutMe}
-                  </h2>
-                  <p class="text-xs text-slate-700 leading-relaxed text-justify">${profile.about || profile.summary}</p>
-                </section>
-              ` : ''}
-
-              <!-- EXPERIENCE -->
-              ${experienceHtml}
-
-              <!-- HACKATHONS & PROJECTS -->
-              ${projectsHtml}
-
-              <!-- EDUCATION -->
-              ${educationHtml}
-            </div>
-
-            <!-- SIDEBAR (4 COLS) -->
-            <div class="md:col-span-4 space-y-5 md:border-l md:border-slate-200/80 md:pl-6">
-              <!-- HARD SKILLS -->
-              ${skillsHtml}
-
-              <!-- SOFT SKILLS / COMPETENCIES -->
-              ${softSkillsHtml}
-
-              <!-- EXECUTIVE TRAINING -->
-              ${trainingHtml}
-
-              <!-- COMMUNITY & LEADERSHIP -->
-              ${communityHtml}
-
-              <!-- LANGUAGES -->
-              ${languagesHtml}
-
-              <!-- SIDEBAR QR CODE -->
-              ${qrMarkup}
-            </div>
+      // 2. Hard Skills
+      const skillsHtml = (profile.skills || []).map(s => {
+        const title = typeof s === 'string' ? s : (s.title || '');
+        const desc = typeof s === 'object' && s.desc ? s.desc : '';
+        return `
+          <div class="cv-skill-category">
+            <div class="cv-skill-title">${escapeHtml(title)}</div>
+            ${desc ? `<div class="cv-skill-desc">${escapeHtml(desc)}</div>` : ''}
           </div>
+        `;
+      }).join('');
+
+      // 3. Soft Skills
+      const softSkillsHtml = (profile.softSkills || []).map(s => {
+        const name = typeof s === 'string' ? s : (s.name || s.title || '');
+        const desc = typeof s === 'object' && s.desc ? s.desc : '';
+        return `
+          <li class="cv-soft-item">
+            <strong>${escapeHtml(name)}</strong>
+            ${desc ? `<span>${escapeHtml(desc)}</span>` : ''}
+          </li>
+        `;
+      }).join('');
+
+      // 4. Continuous Learning
+      const trainingItems = profile.executiveTraining || profile.certifications || [];
+      const trainingHtml = trainingItems.map(t => {
+        const text = typeof t === 'string' ? t : (t.name || t.title || '');
+        return `<div class="text-[11px] text-slate-700 leading-snug mb-1.5">• ${escapeHtml(text)}</div>`;
+      }).join('');
+
+      // 5. Languages
+      const languagesHtml = (profile.languages || []).map(l => {
+        const name = typeof l === 'string' ? l : (l.name || l.language || '');
+        const level = typeof l === 'object' && l.level ? l.level : '';
+        return `
+          <div class="text-[11px] text-slate-700 leading-snug mb-1">
+            <strong>${escapeHtml(name)}${level ? ':' : ''}</strong> ${escapeHtml(level)}
+          </div>
+        `;
+      }).join('');
+
+      // 6. Community & Leadership
+      const communityHtml = (profile.community || []).map(c => {
+        const name = typeof c === 'string' ? c : (c.name || '');
+        const desc = typeof c === 'object' && c.desc ? c.desc : '';
+        return `
+          <div class="mb-2 text-[11px] leading-snug">
+            <strong class="text-slate-900 block">${escapeHtml(name)}</strong>
+            ${desc ? `<span class="text-slate-600">${escapeHtml(desc)}</span>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // 7. Experience
+      const experienceHtml = (profile.experience || []).map(exp => `
+        <div class="cv-entry">
+          <div class="cv-entry-header">
+            <div>
+              <span class="cv-entry-title">${escapeHtml(exp.role || '')}</span>
+              ${exp.company ? `<span class="cv-entry-company"> — ${escapeHtml(exp.company)}</span>` : ''}
+            </div>
+            <span class="cv-entry-meta">${escapeHtml(exp.period || '')}</span>
+          </div>
+          <ul class="cv-bullets">
+            ${(exp.bullets || []).map(b => `<li>${formatBulletText(b)}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('');
+
+      // 8. Hackathons & Projects
+      const prjItems = (profile.hackathons && profile.hackathons.length > 0) ? profile.hackathons : (profile.projects || []);
+      const hackathonsHtml = prjItems.map(h => {
+        const title = h.title || h.name || '';
+        const desc = h.desc || h.description || '';
+        return `
+          <li class="mb-1.5 leading-snug text-[11px] text-slate-700">
+            <strong class="text-slate-900">${escapeHtml(title)}${desc ? ':' : ''}</strong> ${escapeHtml(desc)}
+          </li>
+        `;
+      }).join('');
+
+      // 9. Education
+      const educationHtml = (profile.education || []).map(edu => `
+        <div class="cv-entry mb-2">
+          <div class="cv-entry-header">
+            <div>
+              <span class="cv-entry-title">${escapeHtml(edu.degree || '')}</span>
+              ${edu.badge ? `<span class="badge-gpa">${escapeHtml(edu.badge)}</span>` : ''}
+            </div>
+            <span class="cv-entry-meta">${escapeHtml(edu.period || edu.year || '')}</span>
+          </div>
+          <div class="text-[11.5px] font-semibold text-slate-700">${escapeHtml(edu.school || edu.institution || '')}</div>
+          ${edu.details ? `<div class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">${escapeHtml(edu.details)}</div>` : ''}
+        </div>
+      `).join('');
+
+      const p = profile;
+
+      card.innerHTML = `
+        <div class="cv-sheet" data-theme="${theme}" data-font="${font}">
+          <!-- SIDEBAR (IZQUIERDA) -->
+          <aside class="cv-sidebar">
+            <!-- Contact -->
+            <div class="cv-sidebar-section">
+              <h3>${labels.contact}</h3>
+              <ul class="cv-contact-list">
+                ${p.contact?.location ? `<li class="cv-contact-item"><span>📍</span><span>${escapeHtml(p.contact.location)}</span></li>` : ''}
+                ${p.contact?.email ? `<li class="cv-contact-item"><span>✉️</span><a href="mailto:${escapeHtml(p.contact.email)}">${escapeHtml(p.contact.email)}</a></li>` : ''}
+                ${p.contact?.phone ? `<li class="cv-contact-item"><span>📞</span><span>${escapeHtml(p.contact.phone)}</span></li>` : ''}
+                ${p.contact?.linkedin ? `<li class="cv-contact-item"><span>🔗</span><a href="${escapeHtml(p.contact.linkedin.startsWith('http') ? p.contact.linkedin : 'https://' + p.contact.linkedin)}" target="_blank">${escapeHtml(p.contact.linkedinUser || p.contact.linkedin)}</a></li>` : ''}
+                ${p.contact?.github ? `<li class="cv-contact-item"><span>💻</span><a href="${escapeHtml(p.contact.github.startsWith('http') ? p.contact.github : 'https://' + p.contact.github)}" target="_blank">${escapeHtml(p.contact.githubUser || p.contact.github)}</a></li>` : ''}
+              </ul>
+            </div>
+
+            <!-- Hard Skills -->
+            ${(skillsHtml) ? `
+              <div class="cv-sidebar-section">
+                <h3>${labels.techSkills}</h3>
+                ${skillsHtml}
+              </div>
+            ` : ''}
+
+            <!-- Soft Skills -->
+            ${(softSkillsHtml) ? `
+              <div class="cv-sidebar-section">
+                <h3>${labels.coreComp}</h3>
+                <ul class="cv-soft-list">
+                  ${softSkillsHtml}
+                </ul>
+              </div>
+            ` : ''}
+
+            <!-- Continuous Learning -->
+            ${(trainingHtml) ? `
+              <div class="cv-sidebar-section">
+                <h3>${labels.execTraining}</h3>
+                ${trainingHtml}
+              </div>
+            ` : ''}
+
+            <!-- Languages -->
+            ${(languagesHtml) ? `
+              <div class="cv-sidebar-section">
+                <h3>${labels.languages}</h3>
+                ${languagesHtml}
+              </div>
+            ` : ''}
+
+            <!-- Community -->
+            ${(communityHtml) ? `
+              <div class="cv-sidebar-section">
+                <h3>${labels.community}</h3>
+                ${communityHtml}
+              </div>
+            ` : ''}
+
+            <!-- QR Code -->
+            ${qrMarkup}
+          </aside>
+
+          <!-- MAIN CONTENT (DERECHA) -->
+          <main class="cv-main">
+            <!-- Header -->
+            <header class="cv-header">
+              <h1 class="cv-name">${escapeHtml(p.fullName || 'Tu Nombre')}</h1>
+              <div class="cv-headline">${escapeHtml(p.headline || p.title || 'Tu Título Profesional')}</div>
+            </header>
+
+            <!-- About Me -->
+            ${(p.about || p.summary) ? `
+              <section class="cv-section">
+                <h2>${labels.aboutMe}</h2>
+                <p class="cv-about-text">${escapeHtml(p.about || p.summary)}</p>
+              </section>
+            ` : ''}
+
+            <!-- Experience -->
+            ${(experienceHtml) ? `
+              <section class="cv-section">
+                <h2>${labels.experience}</h2>
+                ${experienceHtml}
+              </section>
+            ` : ''}
+
+            <!-- Hackathons & Innovation -->
+            ${(hackathonsHtml) ? `
+              <section class="cv-section">
+                <h2>${labels.hackathons}</h2>
+                <ul class="cv-bullets">
+                  ${hackathonsHtml}
+                </ul>
+              </section>
+            ` : ''}
+
+            <!-- Education -->
+            ${(educationHtml) ? `
+              <section class="cv-section">
+                <h2>${labels.education}</h2>
+                ${educationHtml}
+              </section>
+            ` : ''}
+          </main>
         </div>
       `;
     }
