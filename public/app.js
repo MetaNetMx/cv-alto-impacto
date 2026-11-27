@@ -1677,6 +1677,45 @@ function triggerCloudSaveDebounced() {
   }, 1200);
 }
 
+async function manualSave() {
+  const topText = document.getElementById('btn-save-top-text');
+  const topIcon = document.getElementById('btn-save-top-icon');
+  const btmBtn = document.getElementById('btn-save-bottom');
+  const footerStatus = document.getElementById('footer-cloud-status');
+
+  if (topText) topText.textContent = 'Guardando...';
+  if (topIcon) topIcon.textContent = '⏳';
+  if (btmBtn) btmBtn.innerHTML = '<span>⏳</span> Guardando...';
+  if (footerStatus) footerStatus.textContent = 'Guardando cambios en el servidor...';
+
+  readFormIntoState();
+  saveToLocalStorage();
+
+  try {
+    await saveToCloud();
+    if (topText) topText.textContent = '¡Guardado!';
+    if (topIcon) topIcon.textContent = '✅';
+    if (btmBtn) btmBtn.innerHTML = '<span>✅</span> ¡Guardado!';
+    if (footerStatus) {
+      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      footerStatus.textContent = `✓ Guardado exitosamente (${nowStr})`;
+    }
+    showToast('💾 Información guardada exitosamente en el portal');
+
+    setTimeout(() => {
+      if (topText) topText.textContent = 'Guardar';
+      if (topIcon) topIcon.textContent = '💾';
+      if (btmBtn) btmBtn.innerHTML = '<span>💾</span> Guardar Cambios';
+    }, 2500);
+  } catch (err) {
+    if (topText) topText.textContent = 'Error';
+    if (topIcon) topIcon.textContent = '⚠️';
+    if (btmBtn) btmBtn.innerHTML = '<span>⚠️</span> Error';
+    if (footerStatus) footerStatus.textContent = '⚠️ Error al guardar en el servidor';
+    showToast('⚠️ No se pudo guardar. Verifica tu conexión.');
+  }
+}
+
 function updateCloudIndicator(status) {
   const icon = document.getElementById('cloud-status-icon');
   const text = document.getElementById('cloud-status-text');
@@ -1875,6 +1914,18 @@ function loadArchetype(archetypeKey) {
 // ==========================================
 
 function setupEventListeners() {
+  // Botones Guardar Información (Cabecera y Pie del formulario)
+  document.getElementById('btn-save-top')?.addEventListener('click', manualSave);
+  document.getElementById('btn-save-bottom')?.addEventListener('click', manualSave);
+
+  // Atajo de teclado global Ctrl+S / Cmd+S
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      manualSave();
+    }
+  });
+
   // Idioma
   document.getElementById('btn-lang-es')?.addEventListener('click', () => switchLanguage('es'));
   document.getElementById('btn-lang-en')?.addEventListener('click', () => switchLanguage('en'));
