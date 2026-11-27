@@ -85,7 +85,7 @@ const ARCHETYPES = {
         },
         {
           role: "Profesor de Asignatura (Redes de Telecomunicaciones)",
-          company: "Universidad de Guadalajara",
+          company: "Universidad Guadalajara LAMAR",
           period: "Nivel Licenciatura | Guadalajara, MX",
           bullets: [
             "Diseñó e impartió programas académicos y laboratorios prácticos en arquitectura de redes, suite TCP/IP, enrutamiento y conmutación para más de 60 estudiantes por semestre.",
@@ -112,18 +112,25 @@ const ARCHETYPES = {
           details: "Ciencia de datos aplicada, modelado predictivo, SQL analítico avanzado, finanzas corporativas y ética de datos."
         },
         {
-          degree: "Licenciatura en Ingeniería en Computación",
-          school: "Universidad de Guadalajara — CUCEI",
-          period: "Titulado",
-          badge: "Cédula SEP: 3718404",
-          details: "Arquitectura de software, redes de telecomunicaciones TCP/IP, ingeniería de sistemas y bases de datos."
+          degree: "Licenciatura en Derecho (Abogado)",
+          school: "Universidad de Guadalajara",
+          period: "Graduado & Titulado",
+          badge: "Cédula SEP: 10231670",
+          details: "Derecho corporativo, LegalTech, gobernanza regulatoria, contratos mercantiles y normatividad laboral STPS."
         },
         {
-          degree: "Licenciatura en Psicología & Licenciatura como Abogado",
+          degree: "Licenciatura en Psicología",
           school: "Universidad de Guadalajara",
-          period: "Titulado",
-          badge: "Cédulas SEP: 5615924 & 10231670",
-          details: "Psicometría laboral, neurodesarrollo, derecho corporativo, LegalTech y normatividad laboral STPS."
+          period: "Graduado & Titulado",
+          badge: "Cédula SEP: 5615924",
+          details: "Psicometría laboral aplicada, evaluación del talento, neurodesarrollo y bienestar organizacional."
+        },
+        {
+          degree: "Licenciatura en Ingeniería en Computación",
+          school: "Universidad de Guadalajara — CUCEI",
+          period: "Graduado & Titulado",
+          badge: "Cédula SEP: 3718404",
+          details: "Arquitectura de software, redes de telecomunicaciones TCP/IP, ingeniería de sistemas y bases de datos relacionales."
         },
         {
           degree: "Estudios Internacionales en Psicología y Teología",
@@ -208,7 +215,7 @@ const ARCHETYPES = {
         },
         {
           role: "Adjunct Professor (Computer Networks)",
-          company: "Universidad de Guadalajara",
+          company: "Universidad Guadalajara LAMAR",
           period: "Undergraduate Level | Guadalajara, Mexico",
           bullets: [
             "Authored syllabi and led hands-on networking lab courses in TCP/IP protocols, subnetting, routing, and switching for 60+ engineering students.",
@@ -235,18 +242,25 @@ const ARCHETYPES = {
           details: "Applied predictive modeling, advanced analytics SQL, corporate finance, and ethical data governance."
         },
         {
+          degree: "LL.B. in Law (Attorney at Law)",
+          school: "Universidad de Guadalajara",
+          period: "Graduated & Licensed",
+          badge: "SEP License: 10231670",
+          details: "Corporate law, LegalTech, regulatory compliance, commercial contracts, and federal labor regulations."
+        },
+        {
+          degree: "B.S. in Psychology",
+          school: "Universidad de Guadalajara",
+          period: "Graduated & Licensed",
+          badge: "SEP License: 5615924",
+          details: "Organizational psychometrics, talent assessment, neurodevelopment, and workplace wellness standards."
+        },
+        {
           degree: "B.S. in Computer Engineering",
           school: "Universidad de Guadalajara (CUCEI)",
           period: "Graduated & Licensed",
           badge: "SEP License: 3718404",
-          details: "Software architecture, distributed systems, TCP/IP networks, and database design."
-        },
-        {
-          degree: "B.S. in Psychology & LL.B. in Law",
-          school: "Universidad de Guadalajara",
-          period: "Graduated & Licensed",
-          badge: "SEP Licenses: 5615924 & 10231670",
-          details: "Organizational psychometrics, neurodevelopment, corporate law, LegalTech, and federal STPS labor standards."
+          details: "Software architecture, distributed systems, TCP/IP networks, and relational database design."
         },
         {
           degree: "International Academic Studies in Psychology & Theology",
@@ -1558,9 +1572,15 @@ async function loadFromCloud(id) {
       if (data.success && data.cv) {
         const cv = data.cv;
         if (cv.profileData) {
-          state.profile = cv.profileData;
-          if (cv.profileData.profile_es) state.profile_es = cv.profileData.profile_es;
-          if (cv.profileData.profile_en) state.profile_en = cv.profileData.profile_en;
+          if (state.lang === 'en' && cv.profileData.profile_en) {
+            state.profile = cv.profileData.profile_en;
+          } else if (cv.profileData.profile_es) {
+            state.profile = cv.profileData.profile_es;
+          } else {
+            state.profile = cv.profileData;
+          }
+          state.profile_es = cv.profileData.profile_es || (state.lang === 'es' ? cv.profileData : null);
+          state.profile_en = cv.profileData.profile_en || (state.lang === 'en' ? cv.profileData : null);
         }
         if (cv.visualConfig) {
           if (cv.visualConfig.colorScheme) {
@@ -1616,13 +1636,19 @@ async function saveToCloud() {
   updateCloudIndicator('syncing');
 
   try {
+    if (state.lang === 'en') {
+      state.profile_en = JSON.parse(JSON.stringify(state.profile));
+    } else {
+      state.profile_es = JSON.parse(JSON.stringify(state.profile));
+    }
+
     const payload = {
       cvId: currentCvId || undefined,
       editToken: currentEditToken || undefined,
       profile: {
         ...state.profile,
-        profile_es: state.profile_es || (state.lang === 'es' ? JSON.parse(JSON.stringify(state.profile)) : undefined),
-        profile_en: state.profile_en || (state.lang === 'en' ? JSON.parse(JSON.stringify(state.profile)) : undefined)
+        profile_es: state.profile_es,
+        profile_en: state.profile_en
       },
       visualConfig: {
         colorScheme: currentTheme,
@@ -2045,53 +2071,45 @@ async function switchLanguage(targetLang) {
   if (targetLang === 'es') {
     if (btnEs) btnEs.className = 'px-2.5 py-1 text-xs font-bold rounded-md bg-sky-600 text-white shadow-sm';
     if (btnEn) btnEn.className = 'px-2.5 py-1 text-xs font-medium rounded-md text-slate-300 hover:text-white';
+    if (state.profile_es) {
+      state.profile = JSON.parse(JSON.stringify(state.profile_es));
+      populateFormFromState();
+      renderPreview();
+      updateCompletenessScore();
+      debouncedSave();
+      showToast('Cambiado a Español 🇪🇸');
+      return;
+    }
   } else {
     if (btnEn) btnEn.className = 'px-2.5 py-1 text-xs font-bold rounded-md bg-sky-600 text-white shadow-sm';
     if (btnEs) btnEs.className = 'px-2.5 py-1 text-xs font-medium rounded-md text-slate-300 hover:text-white';
+
+    // If Spanish profile matches exact default CAIO template without custom edits, use curated English version
+    if (currentArchetype === 'caio' && ARCHETYPES.caio && ARCHETYPES.caio.en) {
+      const isPureCaio = JSON.stringify(state.profile_es?.experience) === JSON.stringify(ARCHETYPES.caio.es.experience) &&
+                         JSON.stringify(state.profile_es?.education) === JSON.stringify(ARCHETYPES.caio.es.education);
+      if (isPureCaio) {
+        state.profile = JSON.parse(JSON.stringify(ARCHETYPES.caio.en));
+        state.profile_en = JSON.parse(JSON.stringify(state.profile));
+        populateFormFromState();
+        renderPreview();
+        updateCompletenessScore();
+        debouncedSave();
+        showToast('Switched to English 🇺🇸');
+        return;
+      }
+    }
   }
 
-  // 1. If we already have the target language cached, use it immediately
-  if (targetLang === 'en' && state.profile_en) {
-    state.profile = JSON.parse(JSON.stringify(state.profile_en));
-    populateFormFromState();
-    renderPreview();
-    updateCompletenessScore();
-    debouncedSave();
-    showToast('Switched to English 🇺🇸');
-    return;
-  }
-  if (targetLang === 'es' && state.profile_es) {
-    state.profile = JSON.parse(JSON.stringify(state.profile_es));
-    populateFormFromState();
-    renderPreview();
-    updateCompletenessScore();
-    debouncedSave();
-    showToast('Cambiado a Español 🇪🇸');
-    return;
-  }
-
-  // 2. If caio archetype is selected and matches, load curated caio archetype
-  if (currentArchetype === 'caio' && ARCHETYPES.caio && ARCHETYPES.caio[targetLang]) {
-    state.profile = JSON.parse(JSON.stringify(ARCHETYPES.caio[targetLang]));
-    if (targetLang === 'en') state.profile_en = JSON.parse(JSON.stringify(state.profile));
-    if (targetLang === 'es') state.profile_es = JSON.parse(JSON.stringify(state.profile));
-    populateFormFromState();
-    renderPreview();
-    updateCompletenessScore();
-    debouncedSave();
-    showToast(targetLang === 'en' ? 'Switched to English 🇺🇸' : 'Cambiado a Español 🇪🇸');
-    return;
-  }
-
-  // 3. Dynamic AI translation via backend /api/translate
-  showToast(targetLang === 'en' ? 'Traduciendo CV completo al inglés con IA... 🇺🇸' : 'Traduciendo CV al español con IA... 🇪🇸', 4000);
+  // Translate custom user edits using AI / translation endpoint
+  showToast(targetLang === 'en' ? 'Traduciendo cambios al inglés con IA... 🇺🇸' : 'Traduciendo CV al español con IA... 🇪🇸', 4000);
 
   try {
     const res = await fetch('/api/translate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        profile: state.profile,
+        profile: targetLang === 'en' ? (state.profile_es || state.profile) : (state.profile_en || state.profile),
         targetLang: targetLang
       })
     });

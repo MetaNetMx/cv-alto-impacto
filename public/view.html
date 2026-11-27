@@ -224,7 +224,7 @@
       wrapper.classList.remove('hidden');
 
       const card = document.getElementById('cv-preview-card');
-      const profile = customProfile || (lang === 'en' && cv.profileData?.profile_en) || cv.profileData || {};
+      const profile = customProfile || (lang === 'en' ? (cv.profileData?.profile_en || cv.profileData) : (cv.profileData?.profile_es || cv.profileData)) || {};
       const visual = cv.visualConfig || {};
       const qrSettings = cv.qrSettings || {};
       const isEn = lang === 'en';
